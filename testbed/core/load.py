@@ -44,11 +44,21 @@ def designer_from_run(run_dir, task, device="cpu", manager=None, checkpoint=None
     mismatched. ``final_eval.designer`` names the designer to rebuild, as it
     does for ``scripts/eval_run.py``; a static run saves a design, not a net.
     """
-    src = run_config(run_dir)
+    config = run_config(run_dir)
     path = run_checkpoint_path(run_dir, checkpoint)
     state = torch.load(path, map_location=device, weights_only=True)
+    designer = designer_from_checkpoint(config, state, task, device, manager)
+    _logger(manager).info(f"Rebuilt {type(designer).__name__} from {path}")
+    return designer
 
-    designer_config = OmegaConf.select(src, "final_eval.designer")
+
+def designer_from_checkpoint(config, state, task, device="cpu", manager=None):
+    """Rebuilds a designer from a run's config and its loaded checkpoint.
+
+    The work of :func:`designer_from_run`, for a config and checkpoint already
+    in hand rather than read from a run directory.
+    """
+    designer_config = OmegaConf.select(config, "final_eval.designer")
     if designer_config is None:
         # Runs predating configurable final_eval.designer all trained a policy.
         designer_config = OmegaConf.create(
@@ -60,7 +70,7 @@ def designer_from_run(run_dir, task, device="cpu", manager=None, checkpoint=None
         designer = instantiate(
             designer_config,
             task,
-            src.T,
+            config.T,
             transform_designs=state.get("transform_designs", True),
         )
         load_static_design(designer, state, manager)
@@ -68,7 +78,7 @@ def designer_from_run(run_dir, task, device="cpu", manager=None, checkpoint=None
         # The whole designer config is instantiated, keeping settings of its own
         # (ALINE's candidate pool, say), and the net is loaded before it is
         # handed over, since designers hold it under different names.
-        design_net = instantiate_design_net(src.design_net, task).to(device)
+        design_net = instantiate_design_net(config.design_net, task).to(device)
         key = "design_net_ema" if "design_net_ema" in state else "design_net"
         design_net.load_state_dict(state[key])
         kwargs = {}
@@ -77,10 +87,9 @@ def designer_from_run(run_dir, task, device="cpu", manager=None, checkpoint=None
             kwargs["use_raw_history"] = state.get(
                 "use_raw_history", not design_net.produces_policy_log_probs
             )
-        designer = instantiate(designer_config, task, src.T, design_net, **kwargs)
-        _logger(manager).info(f"Loaded {key} from {path}")
+        designer = instantiate(designer_config, task, config.T, design_net, **kwargs)
+        _logger(manager).info(f"Loaded {key}")
 
-    _logger(manager).info(f"Rebuilt {type(designer).__name__} from {path}")
     return designer.to(device)
 
 
