@@ -43,8 +43,7 @@ pip install torch-testbed
 TestBED requires Python 3.10+ and PyTorch 2.5+, and the core library depends
 only on PyTorch. Two optional extras add more: `train` installs
 [Hydra](https://hydra.cc/), which the training methods and checkpoint
-evaluators use, and `full` also adds plotting, Pyro and Weights & Biases
-support.
+evaluators use, and `full` also adds plotting, Pyro, Weights & Biases and Hugging Face support.
 
 ```bash
 pip install "torch-testbed[train]"
@@ -114,9 +113,13 @@ The following methods are currently available:
 See [Configuration recipes](https://torch-testbed.readthedocs.io/en/latest/guides/configuration.html)
 to learn how recipes are organised and how to override them.
 
+**Pretrained policies.** The policies trained for our paper are on the
+[Hugging Face Hub](https://huggingface.co/datasets/RainML/testbed). See
+[Pretrained checkpoints](https://torch-testbed.readthedocs.io/en/latest/guides/pretrained_checkpoints.html) for a guide on how to download and load them.
+
 ## Documentation
 
-The full documentation lives at
+The full documentation is available at
 [torch-testbed.readthedocs.io](https://torch-testbed.readthedocs.io). It
 includes guides on
 [using tasks](https://torch-testbed.readthedocs.io/en/latest/guides/using_tasks.html),

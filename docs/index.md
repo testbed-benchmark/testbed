@@ -89,6 +89,7 @@ guides/custom_tasks
 guides/custom_methods
 guides/distributions
 guides/inference
+guides/pretrained_checkpoints
 guides/using_designers
 guides/using_tasks
 guides/wandb
